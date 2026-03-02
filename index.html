@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AB-730 Mock Exam Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            margin-top: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #4ade80;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .section-desc {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+        }
+
+        .question-number {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        .question-text {
+            font-size: 1em;
+            color: #333;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .multi-select-badge {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f5ff;
+        }
+
+        .option input[type="checkbox"],
+        .option input[type="radio"] {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .option label {
+            cursor: pointer;
+            flex-grow: 1;
+            user-select: none;
+            font-size: 0.95em;
+        }
+
+        .option.selected {
+            background: #e8f0ff;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #d4f4dd;
+            border-color: #4ade80;
+        }
+
+        .option.incorrect {
+            background: #fdd4d0;
+            border-color: #ff6b6b;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-width: 150px;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background: #6b7280;
+            color: white;
+            min-width: 150px;
+        }
+
+        .btn-reset:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results-score {
+            font-size: 3em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .results-message {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .results-details {
+            font-size: 1.1em;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .answer-review {
+            text-align: left;
+            margin-top: 30px;
+        }
+
+        .review-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #ddd;
+        }
+
+        .review-item.correct-answer {
+            border-left-color: #4ade80;
+            background: #f0fdf4;
+        }
+
+        .review-item.wrong-answer {
+            border-left-color: #ff6b6b;
+            background: #fef2f2;
+        }
+
+        .review-question {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .review-your-answer {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .review-correct-answer {
+            color: #22c55e;
+            font-weight: 600;
+        }
+
+        .instructions {
+            background: #e8f0ff;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .instructions p {
+            color: #333;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .progress-info {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .question-container {
+                padding: 15px;
+            }
+
+            button {
+                padding: 10px 20px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AB-730 Mock Exam</h1>
+            <p>Generative AI Fundamentals & Responsible AI</p>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            <div class="progress-info">
+                <span id="progressText">Question 1 of 30</span>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="instructions">
+                <h3>📋 How to Answer</h3>
+                <p><strong>Single-answer questions:</strong> Pick one letter.</p>
+                <p><strong>Multi-select questions:</strong> Select all that apply (marked as "Choose TWO/THREE" etc.)</p>
+            </div>
+
+            <form id="quizForm">
+                <div id="questionsContainer"></div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn-submit">Submit Quiz</button>
+                    <button type="reset" class="btn-reset">Reset Answers</button>
+                </div>
+            </form>
+
+            <div id="results" class="results">
+                <div class="results-score" id="finalScore"></div>
+                <div class="results-message" id="resultMessage"></div>
+                <div class="results-details" id="resultsDetails"></div>
+                
+                <div class="answer-review" id="answerReview"></div>
+
+                <div class="button-group">
+                    <button class="btn-reset" onclick="location.reload()">Retake Quiz</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: 1,
+                question: "A manager says, \"Copilot wrote it, so it must be correct.\" What is the BEST response?",
+                options: [
+                    { letter: "A", text: "Copilot responses are always correct if phrased clearly" },
+                    { letter: "B", text: "Copilot can generate plausible but incorrect content; verify key facts" },
+                    { letter: "C", text: "Copilot only uses internal data so errors are unlikely" },
+                    { letter: "D", text: "Copilot doesn't generate new text; it only summarizes" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 2,
+                question: "A user asks Copilot to draft an external press statement using early, unannounced financial results. What is the BEST guidance?",
+                options: [
+                    { letter: "A", text: "Proceed—Copilot improves accuracy" },
+                    { letter: "B", text: "Proceed if you add \"confidential\" at the top" },
+                    { letter: "C", text: "Avoid using AI with sensitive, unreleased information; use approved processes" },
+                    { letter: "D", text: "Ask Copilot to anonymize the numbers and proceed" }
+                ],
+                correctAnswers: ["C"],
+                multiSelect: false
+            },
+            {
+                id: 3,
+                question: "(Choose TWO) Which actions BEST reduce the risk of sharing fabricated claims in an AI-generated report?",
+                options: [
+                    { letter: "A", text: "Add citations and verify them against trusted sources" },
+                    { letter: "B", text: "Ask Copilot to \"be confident\"" },
+                    { letter: "C", text: "Cross-check key numbers and names before distributing" },
+                    { letter: "D", text: "Reduce the report length" },
+                    { letter: "E", text: "Use more adjectives to improve tone" }
+                ],
+                correctAnswers: ["A", "C"],
+                multiSelect: true
+            },
+            {
+                id: 4,
+                question: "A colleague pastes a customer list into a prompt and asks Copilot to \"find churn risks.\" What is the BEST next step?",
+                options: [
+                    { letter: "A", text: "Encourage it; AI needs as much data as possible" },
+                    { letter: "B", text: "Remove sensitive data and use approved analytics methods/tools" },
+                    { letter: "C", text: "Keep the list but ask Copilot to \"not store it\"" },
+                    { letter: "D", text: "Ask Copilot to encrypt the list" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 5,
+                question: "Which statement about generative AI is MOST accurate in business use?",
+                options: [
+                    { letter: "A", text: "It predicts the most likely output and can be wrong even if fluent" },
+                    { letter: "B", text: "It searches the internet by default" },
+                    { letter: "C", text: "It replaces human judgment" },
+                    { letter: "D", text: "It guarantees compliance if used in Microsoft 365" }
+                ],
+                correctAnswers: ["A"],
+                multiSelect: false
+            },
+            {
+                id: 6,
+                question: "A user receives an answer that includes an internal policy that \"sounds real,\" but they can't find it anywhere. What should they do FIRST?",
+                options: [
+                    { letter: "A", text: "Publish it; it's internal" },
+                    { letter: "B", text: "Verify whether the policy exists in official sources" },
+                    { letter: "C", text: "Ask Copilot to rewrite in simpler language" },
+                    { letter: "D", text: "Ask Copilot to add more details" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 7,
+                question: "An AI output includes personal opinions about an employee's performance. What is the BEST action?",
+                options: [
+                    { letter: "A", text: "Forward it to the employee for transparency" },
+                    { letter: "B", text: "Use it as-is in a performance review" },
+                    { letter: "C", text: "Do not use AI-generated performance judgments; rely on documented, human-led evaluation" },
+                    { letter: "D", text: "Ask Copilot to make it more constructive" }
+                ],
+                correctAnswers: ["C"],
+                multiSelect: false
+            },
+            {
+                id: 8,
+                question: "(Choose TWO) Which are examples of \"human-in-the-loop\" practice?",
+                options: [
+                    { letter: "A", text: "Auto-send all AI drafts without review" },
+                    { letter: "B", text: "Review AI output for accuracy and appropriateness before sharing" },
+                    { letter: "C", text: "Validate critical decisions with domain experts" },
+                    { letter: "D", text: "Let AI pick the final business decision" },
+                    { letter: "E", text: "Only use AI when offline" }
+                ],
+                correctAnswers: ["B", "C"],
+                multiSelect: true
+            },
+            {
+                id: 9,
+                question: "A user asks Copilot to \"summarize everything I missed\" about a project but provides no context. What is the BEST first prompt improvement?",
+                options: [
+                    { letter: "A", text: "\"Be brief.\"" },
+                    { letter: "B", text: "\"Use bullet points.\"" },
+                    { letter: "C", text: "Provide scope: timeframe, project name, sources (emails/meetings/files), and desired output" },
+                    { letter: "D", text: "\"Include emojis.\"" }
+                ],
+                correctAnswers: ["C"],
+                multiSelect: false
+            },
+            {
+                id: 10,
+                question: "Copilot's answer is correct but includes confidential customer details that shouldn't be in a broad distribution email. What is the BEST fix?",
+                options: [
+                    { letter: "A", text: "Send it only to the largest group so everyone is aligned" },
+                    { letter: "B", text: "Remove/redact confidential details and tailor distribution appropriately" },
+                    { letter: "C", text: "Ask Copilot to add more details for clarity" },
+                    { letter: "D", text: "Change the font to highlight confidential parts" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 11,
+                question: "You need an email draft to a customer explaining a delay, with a calm tone and a clear next step. Which prompt is BEST?",
+                options: [
+                    { letter: "A", text: "\"Write email about delay.\"" },
+                    { letter: "B", text: "\"Write a calm customer email about a delay. Include: reason (supplier issue), revised date (Apr 12), apology, and next-step (confirm new date). Keep <150 words.\"" },
+                    { letter: "C", text: "\"Write something persuasive.\"" },
+                    { letter: "D", text: "\"Explain everything in detail and include internal notes.\"" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 12,
+                question: "(Choose TWO) Which prompt components most improve reliability for business tasks?",
+                options: [
+                    { letter: "A", text: "Clear goal" },
+                    { letter: "B", text: "Random creative constraints" },
+                    { letter: "C", text: "Relevant context (audience, inputs)" },
+                    { letter: "D", text: "Maximum length only" },
+                    { letter: "E", text: "Vague tone (\"nice\")" }
+                ],
+                correctAnswers: ["A", "C"],
+                multiSelect: true
+            },
+            {
+                id: 13,
+                question: "A prompt is producing too-generic PowerPoint content. What's the BEST adjustment?",
+                options: [
+                    { letter: "A", text: "Ask for \"more creativity\" only" },
+                    { letter: "B", text: "Add audience, key messages, and required slide structure" },
+                    { letter: "C", text: "Remove all constraints" },
+                    { letter: "D", text: "Ask Copilot to \"write like a poet\"" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 14,
+                question: "A user wants Copilot to propose a meeting agenda based on recurring issues and action items. What's the BEST approach?",
+                options: [
+                    { letter: "A", text: "Provide the prior agenda, current goals, and top issues, then ask for agenda + timings + outcomes" },
+                    { letter: "B", text: "Ask Copilot to \"make an agenda\" with no other details" },
+                    { letter: "C", text: "Ask Copilot to list random agenda topics" },
+                    { letter: "D", text: "Ask Copilot to write meeting minutes" }
+                ],
+                correctAnswers: ["A"],
+                multiSelect: false
+            },
+            {
+                id: 15,
+                question: "(Choose THREE) Which are good practices for iterative prompting?",
+                options: [
+                    { letter: "A", text: "Ask for a first draft quickly" },
+                    { letter: "B", text: "Refine with specific feedback (\"tighten to 5 bullets; keep dates; remove speculation\")" },
+                    { letter: "C", text: "Change multiple variables at once so you can't tell what worked" },
+                    { letter: "D", text: "Request a structured output format (table/checklist)" },
+                    { letter: "E", text: "Keep the same vague prompt repeatedly" }
+                ],
+                correctAnswers: ["A", "B", "D"],
+                multiSelect: true
+            },
+            {
+                id: 16,
+                question: "Copilot output is too long and includes irrelevant sections. What is the BEST next prompt?",
+                options: [
+                    { letter: "A", text: "\"Shorter.\"" },
+                    { letter: "B", text: "\"Rewrite in 3 bullets, focusing only on risks, owners, and next steps. Exclude background.\"" },
+                    { letter: "C", text: "\"Make it more formal.\"" },
+                    { letter: "D", text: "\"Add more examples.\"" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 17,
+                question: "A user asks Copilot to \"analyze this spreadsheet,\" but doesn't specify what decision they're making. What should you ask them to add?",
+                options: [
+                    { letter: "A", text: "Their favorite chart type" },
+                    { letter: "B", text: "The business question (e.g., drivers, outliers, forecast) and desired output" },
+                    { letter: "C", text: "A longer spreadsheet" },
+                    { letter: "D", text: "A different file format" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 18,
+                question: "A colleague wants reusable prompts for a recurring workflow. What's the BEST recommendation?",
+                options: [
+                    { letter: "A", text: "Keep prompts in memory only" },
+                    { letter: "B", text: "Create a consistent prompt template with placeholders (role/audience/context/format)" },
+                    { letter: "C", text: "Use the longest prompt possible every time" },
+                    { letter: "D", text: "Avoid templates to keep variety" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 19,
+                question: "(Choose TWO) What increases the chance the AI will follow instructions?",
+                options: [
+                    { letter: "A", text: "Conflicting instructions (\"be brief\" and \"include everything\")" },
+                    { letter: "B", text: "Clear ordering and constraints (format, length, must/avoid)" },
+                    { letter: "C", text: "Provide examples of the desired output" },
+                    { letter: "D", text: "Use all caps throughout" },
+                    { letter: "E", text: "Remove context" }
+                ],
+                correctAnswers: ["B", "C"],
+                multiSelect: true
+            },
+            {
+                id: 20,
+                question: "A user wants a summary of a long thread but needs only decisions and action items. Which instruction is MOST important?",
+                options: [
+                    { letter: "A", text: "\"Summarize it.\"" },
+                    { letter: "B", text: "\"Focus only on decisions + action items with owners and dates; ignore discussion.\"" },
+                    { letter: "C", text: "\"Use a friendly tone.\"" },
+                    { letter: "D", text: "\"Make it funny.\"" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 21,
+                question: "You need a well-structured first draft of a policy document from bullet notes. Best place to start?",
+                options: [
+                    { letter: "A", text: "A slide deck tool" },
+                    { letter: "B", text: "A document drafting workflow (Word-style) with clear sections requested" },
+                    { letter: "C", text: "A chat tool with no formatting" },
+                    { letter: "D", text: "A spreadsheet" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 22,
+                question: "You must compare two product launch plans and produce a recommendation with pros/cons and assumptions. Best prompt outcome format?",
+                options: [
+                    { letter: "A", text: "A poem" },
+                    { letter: "B", text: "A structured decision memo with sections (criteria, comparison, recommendation, assumptions)" },
+                    { letter: "C", text: "A long paragraph" },
+                    { letter: "D", text: "Only bullet points with no headings" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 23,
+                question: "(Choose TWO) An AI-generated customer-facing email sounds accurate but slightly too casual and includes one unclear claim. What are the BEST next steps?",
+                options: [
+                    { letter: "A", text: "Adjust tone with specific guidance (professional, concise)" },
+                    { letter: "B", text: "Send it; casual is fine" },
+                    { letter: "C", text: "Ask the AI to clarify the claim AND verify the claim before sending" },
+                    { letter: "D", text: "Add more jargon to sound credible" },
+                    { letter: "E", text: "Remove the greeting to save time" }
+                ],
+                correctAnswers: ["A", "C"],
+                multiSelect: true
+            },
+            {
+                id: 24,
+                question: "When would Researcher be the BEST fit?",
+                options: [
+                    { letter: "A", text: "Summarize a single email thread" },
+                    { letter: "B", text: "Gather and synthesize information across multiple sources to produce a referenced brief" },
+                    { letter: "C", text: "Calculate variance in a dataset" },
+                    { letter: "D", text: "Create a simple meeting invite" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 25,
+                question: "When would Analyst be the BEST fit?",
+                options: [
+                    { letter: "A", text: "Turn a policy into a slide deck outline" },
+                    { letter: "B", text: "Analyze data patterns and produce insights from a dataset" },
+                    { letter: "C", text: "Draft an apology email" },
+                    { letter: "D", text: "Brainstorm campaign taglines only" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 26,
+                question: "A user wants to turn meeting notes into a slide deck with 6 slides and speaker notes. What is the BEST approach?",
+                options: [
+                    { letter: "A", text: "Ask for a deck with slide titles, key bullets, and speaker notes per slide" },
+                    { letter: "B", text: "Ask for \"a deck\" with no constraints" },
+                    { letter: "C", text: "Ask for a 20-slide deck to be safe" },
+                    { letter: "D", text: "Ask for a single paragraph summary only" }
+                ],
+                correctAnswers: ["A"],
+                multiSelect: false
+            },
+            {
+                id: 27,
+                question: "(Choose TWO) You're reviewing an AI-written executive summary. What are the TWO most important checks?",
+                options: [
+                    { letter: "A", text: "Accuracy of key claims and figures" },
+                    { letter: "B", text: "Whether it uses fancy words" },
+                    { letter: "C", text: "Whether it aligns with the intended audience and decision needs" },
+                    { letter: "D", text: "Whether it is longer than 2 pages" },
+                    { letter: "E", text: "Whether it contains emojis" }
+                ],
+                correctAnswers: ["A", "C"],
+                multiSelect: true
+            },
+            {
+                id: 28,
+                question: "A teammate wants an AI-generated image for an internal presentation. What guidance is BEST?",
+                options: [
+                    { letter: "A", text: "Use any copyrighted logo without permission" },
+                    { letter: "B", text: "Ensure the image request avoids sensitive data and matches brand/comms guidelines" },
+                    { letter: "C", text: "Include customer names in the prompt for realism" },
+                    { letter: "D", text: "Skip review because it's \"just internal\"" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 29,
+                question: "A user asks Copilot to \"pull all customer contracts and summarize renewal dates.\" What is the BEST response?",
+                options: [
+                    { letter: "A", text: "\"Copilot can access everything automatically.\"" },
+                    { letter: "B", text: "\"Use an approved, permissioned source set; ensure access rights and verify outputs.\"" },
+                    { letter: "C", text: "\"Paste all contracts into chat.\"" },
+                    { letter: "D", text: "\"Ask Copilot to guess renewal dates.\"" }
+                ],
+                correctAnswers: ["B"],
+                multiSelect: false
+            },
+            {
+                id: 30,
+                question: "(Choose THREE) Which outputs are most appropriate to request for action-oriented work?",
+                options: [
+                    { letter: "A", text: "\"A list of next steps with owners and deadlines\"" },
+                    { letter: "B", text: "\"A risk register with likelihood/impact and mitigations\"" },
+                    { letter: "C", text: "\"A random inspirational quote\"" },
+                    { letter: "D", text: "\"A meeting agenda with objectives and timings\"" },
+                    { letter: "E", text: "\"A vague summary with no structure\"" }
+                ],
+                correctAnswers: ["A", "B", "D"],
+                multiSelect: true
+            }
+        ];
+
+        let userAnswers = {};
+
+        // Initialize quiz
+        function initQuiz() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            quizData.forEach(q => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-container';
+                questionDiv.id = `question-${q.id}`;
+
+                let questionHtml = `
+                    <div class="question-number">Question ${q.id}</div>
+                    <div class="question-text">
+                        ${q.question}
+                        ${q.multiSelect ? '<span class="multi-select-badge">Multi-Select</span>' : ''}
+                    </div>
+                    <div class="options">
+                `;
+
+                const inputType = q.multiSelect ? 'checkbox' : 'radio';
+                const groupName = `question-${q.id}`;
+
+                q.options.forEach(option => {
+                    questionHtml += `
+                        <label class="option">
+                            <input type="${inputType}" name="${groupName}" value="${option.letter}" onchange="updateAnswer(${q.id}, '${option.letter}', ${q.multiSelect})">
+                            <label>${option.letter}. ${option.text}</label>
+                        </label>
+                    `;
+                });
+
+                questionHtml += '</div>';
+                questionDiv.innerHTML = questionHtml;
+                container.appendChild(questionDiv);
+            });
+        }
+
+        function updateAnswer(questionId, letter, isMultiSelect) {
+            if (!userAnswers[questionId]) {
+                userAnswers[questionId] = [];
+            }
+
+            if (isMultiSelect) {
+                const index = userAnswers[questionId].indexOf(letter);
+                if (index > -1) {
+                    userAnswers[questionId].splice(index, 1);
+                } else {
+                    userAnswers[questionId].push(letter);
+                }
+                userAnswers[questionId].sort();
+            } else {
+                userAnswers[questionId] = [letter];
+            }
+
+            updateProgressBar();
+        }
+
+        function updateProgressBar() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const totalCount = quizData.length;
+            const percentage = (answeredCount / totalCount) * 100;
+            document.querySelector('.progress-fill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${answeredCount} of ${totalCount} answered`;
+        }
+
+        function submitQuiz(e) {
+            e.preventDefault();
+
+            let correctCount = 0;
+            const results = [];
+
+            quizData.forEach(q => {
+                const userAnswer = userAnswers[q.id] || [];
+                const isCorrect = JSON.stringify(userAnswer) === JSON.stringify(q.correctAnswers);
+
+                if (isCorrect) {
+                    correctCount++;
+                }
+
+                results.push({
+                    id: q.id,
+                    question: q.question,
+                    userAnswer: userAnswer.length > 0 ? userAnswer.join('') : 'Not answered',
+                    correctAnswer: q.correctAnswers.join(''),
+                    isCorrect: isCorrect
+                });
+            });
+
+            const percentage = Math.round((correctCount / quizData.length) * 100);
+            const score = `${correctCount}/${quizData.length}`;
+
+            // Show results
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.classList.add('show');
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('resultsDetails').textContent = `Percentage: ${percentage}%`;
+
+            let message = '';
+            if (percentage >= 90) {
+                message = '🎉 Excellent! You\'ve mastered this content!';
+            } else if (percentage >= 80) {
+                message = '👍 Great job! You\'re well-prepared!';
+            } else if (percentage >= 70) {
+                message = '👌 Good effort! Review the marked questions.';
+            } else if (percentage >= 60) {
+                message = '📚 Keep studying! Focus on the weak areas.';
+            } else {
+                message = '💪 Keep practicing! Review all sections thoroughly.';
+            }
+            document.getElementById('resultMessage').textContent = message;
+
+            // Show answer review
+            const reviewDiv = document.getElementById('answerReview');
+            reviewDiv.innerHTML = '<h3>Answer Review:</h3>';
+
+            results.forEach(r => {
+                const reviewItem = document.createElement('div');
+                reviewItem.className = `review-item ${r.isCorrect ? 'correct-answer' : 'wrong-answer'}`;
+
+                let answerText = `Your answer: <strong>${r.userAnswer}</strong>`;
+                if (!r.isCorrect) {
+                    answerText += `<br><span class="review-correct-answer">Correct answer: ${r.correctAnswer}</span>`;
+                }
+
+                reviewItem.innerHTML = `
+                    <div class="review-question">Q${r.id}: ${r.question}</div>
+                    <div class="review-your-answer">${answerText}</div>
+                `;
+
+                reviewDiv.appendChild(reviewItem);
+            });
+
+            // Scroll to results
+            setTimeout(() => {
+                resultsDiv.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+
+        // Event listeners
+        document.getElementById('quizForm').addEventListener('submit', submitQuiz);
+
+        document.getElementById('quizForm').addEventListener('reset', () => {
+            userAnswers = {};
+            updateProgressBar();
+            document.getElementById('results').classList.remove('show');
+            setTimeout(() => {
+                document.getElementById('questionsContainer').scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        });
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>
